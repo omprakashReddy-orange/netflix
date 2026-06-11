@@ -1,3 +1,61 @@
 spring:
   application:
     name: encoding-service
+server:
+  port: 8083
+
+  #Kafka configuration
+  Kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.spring.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: encoding-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.spring.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        use.type.headers: false
+        value.default.type: ccom.netflix.encodingservice.event.VideoUploadedEvent;
+
+#AWS S3 configuration
+aws:
+  region: ${AWS_REGION:us-east-1}
+  access-key: ${AWS_ACCESS_KEY:your-aws-access-key}
+  secret-key: ${AWS_SECRET_KEY:your-aws-secret-key}
+  s3:
+    bucket-name: ${AWS_S3_BUCKET_NAME:your-s3-bucket-name}
+
+#FFmpeg configuration
+ffmpeg:
+  path: ${FFMPEG_PATH:ffmpeg}
+
+#Temp DIR configuration
+encoding:
+  basepath: ${ENCODING_BASE_PATH:/tmp/encoding}
+
+#monitoring configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging configuration
+
+logging:
+  level:
+    root: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+  file:
+    name: logs/encoding-service.log
+    pattern: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+    rolling-policy:
+      file-name-pattern: logs/encoding-service-%d{yyyy-MM-dd}.log
+      max-history: 30
+      total-size-cap: 1GB
